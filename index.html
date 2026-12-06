@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>start-up?? — Startup Idea Evaluation &amp; Scoreboard</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("startup_scoreboard_theme_v1");
+        var theme = saved === "dark" || saved === "light"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="header-row">
+        <div class="header-inner">
+          <h1 class="site-title">start-up??</h1>
+          <p class="site-subtitle">
+            Rate each dimension from 1 (weak) to 5 (strong). This is a discussion aid, not proof of market viability.
+          </p>
+        </div>
+
+        <div class="header-controls">
+          <button
+            type="button"
+            id="theme-toggle"
+            class="btn-header-pill"
+            aria-label="Toggle light or dark theme"
+            aria-pressed="false"
+          >
+            <span id="theme-icon" class="theme-icon" aria-hidden="true"></span>
+            <span id="theme-label">Dark</span>
+          </button>
+
+          <div id="auth-controls" class="auth-controls">
+            <button type="button" id="google-signin-btn" class="btn-header-pill btn-auth">
+              <svg class="google-mark" viewBox="0 0 18 18" width="15" height="15" aria-hidden="true">
+                <path fill="currentColor" d="M16.51 9.2c0-.57-.05-1.12-.15-1.65H9v3.12h4.22a3.6 3.6 0 0 1-1.56 2.36v1.96h2.53c1.48-1.36 2.32-3.37 2.32-5.79z"/>
+                <path fill="currentColor" opacity="0.82" d="M9 16.85c2.11 0 3.88-.7 5.17-1.9l-2.53-1.96c-.7.47-1.6.75-2.64.75-2.03 0-3.75-1.37-4.36-3.22H2.03v2.02A7.82 7.82 0 0 0 9 16.85z"/>
+                <path fill="currentColor" opacity="0.64" d="M4.64 10.52A4.7 4.7 0 0 1 4.39 9c0-.53.09-1.04.25-1.52V5.46H2.03A7.82 7.82 0 0 0 1.15 9c0 1.26.3 2.46.88 3.54l2.61-2.02z"/>
+                <path fill="currentColor" opacity="0.9" d="M9 4.26c1.15 0 2.18.4 2.99 1.17l2.24-2.24C12.87 1.93 11.1 1.15 9 1.15A7.82 7.82 0 0 0 2.03 5.46l2.61 2.02C5.25 5.63 6.97 4.26 9 4.26z"/>
+              </svg>
+              <span>Sign in with Google</span>
+            </button>
+
+            <div id="user-profile" class="user-profile" hidden>
+              <img id="user-avatar" class="user-avatar" alt="" referrerpolicy="no-referrer" hidden />
+              <span id="user-initials" class="user-initials" aria-hidden="true" hidden></span>
+              <span id="user-name" class="user-name"></span>
+              <button type="button" id="google-signout-btn" class="btn-signout">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="guest-banner" class="guest-banner">
+        <span>Sign in with Google to save multiple pages and share them.</span>
+      </div>
+
+      <div id="auth-notice" class="status-banner" role="status" aria-live="polite" hidden></div>
+    </header>
+
+    <!-- Horizontal Page Switcher Bar -->
+    <nav id="page-bar" class="page-bar" aria-label="Idea pages">
+      <div class="page-bar-left">
+        <div id="owned-pages-tabs" class="page-tabs" role="tablist" aria-label="Your startup pages"></div>
+
+        <button type="button" id="new-page-btn" class="btn-new-page" hidden>
+          + New Page
+        </button>
+
+        <form id="new-page-form" class="inline-page-form" hidden>
+          <label for="new-page-input" class="visually-hidden">New page title</label>
+          <input
+            id="new-page-input"
+            type="text"
+            class="inline-page-input"
+            placeholder="Startup Page..."
+            maxlength="60"
+          />
+          <button type="submit" class="btn-inline-confirm">Create</button>
+          <button type="button" id="cancel-new-page-btn" class="btn-inline-cancel">Cancel</button>
+        </form>
+
+        <div id="shared-divider" class="page-bar-divider" aria-hidden="true" hidden></div>
+
+        <div id="shared-dropdown-wrap" class="shared-dropdown-wrap" hidden>
+          <button
+            type="button"
+            id="shared-menu-btn"
+            class="btn-shared-dropdown"
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            <span id="shared-menu-label">Shared with me (0)</span>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div id="shared-menu-list" class="shared-menu-list" role="menu" hidden></div>
+        </div>
+      </div>
+
+      <div class="page-bar-right">
+        <div id="owner-page-actions" class="owner-page-actions" hidden>
+          <button type="button" id="rename-page-btn" class="btn-page-action">Rename</button>
+          <button type="button" id="share-page-btn" class="btn-page-action btn-page-share">Share</button>
+          <button type="button" id="delete-page-btn" class="btn-page-action btn-page-delete">Delete</button>
+        </div>
+
+        <form id="rename-page-form" class="inline-page-form" hidden>
+          <label for="rename-page-input" class="visually-hidden">Page title</label>
+          <input
+            id="rename-page-input"
+            type="text"
+            class="inline-page-input"
+            maxlength="60"
+            required
+          />
+          <button type="submit" class="btn-inline-confirm">Save</button>
+          <button type="button" id="cancel-rename-btn" class="btn-inline-cancel">Cancel</button>
+        </form>
+
+        <div id="delete-page-confirm" class="inline-delete-confirm" hidden>
+          <span class="delete-confirm-text">Delete this page?</span>
+          <button type="button" id="confirm-delete-page-btn" class="btn-inline-danger">Confirm</button>
+          <button type="button" id="cancel-delete-page-btn" class="btn-inline-cancel">Cancel</button>
+        </div>
+
+        <div id="shared-page-meta" class="shared-page-meta" hidden>
+          <span id="shared-owner-text" class="shared-owner-text"></span>
+          <span id="shared-role-badge" class="role-badge">View only</span>
+          <button type="button" id="back-to-mine-btn" class="btn-page-action" hidden>Back to my pages</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="workspace-grid">
+      <!-- Left Column: Evaluation Sheet -->
+      <section id="evaluation-card" class="card evaluation-card" aria-labelledby="evaluation-heading">
+        <div class="card-header-row">
+          <h2 id="evaluation-heading" class="section-eyebrow">Evaluation Sheet</h2>
+          <div class="card-badges">
+            <span id="view-only-badge" class="view-only-badge" hidden>View only</span>
+            <span id="editing-badge" class="editing-badge" hidden>Editing saved idea</span>
+          </div>
+        </div>
+
+        <form id="evaluation-form" novalidate>
+          <div class="idea-identity">
+            <div class="field-group">
+              <label for="idea-name" class="field-label">Idea Name</label>
+              <input
+                id="idea-name"
+                name="ideaName"
+                type="text"
+                class="input-title"
+                placeholder="Write your startup idea name..."
+                autocomplete="off"
+                maxlength="120"
+                required
+              />
+              <p id="name-error" class="field-error" role="alert" hidden>
+                Please enter an idea name before saving.
+              </p>
+            </div>
+
+            <div class="field-group note-group">
+              <label for="idea-note" class="visually-hidden">Quick note or pitch</label>
+              <input
+                id="idea-note"
+                name="ideaNote"
+                type="text"
+                class="input-note"
+                placeholder="Optional one-line note or pitch..."
+                autocomplete="off"
+                maxlength="180"
+              />
+            </div>
+          </div>
+
+          <div class="divider" role="separator"></div>
+
+          <div id="sliders-container" class="sliders-list" role="group" aria-label="Evaluation dimensions">
+            <!-- Rendered by app.js -->
+          </div>
+
+          <div class="evaluation-footer">
+            <div class="total-score-panel">
+              <div class="total-score-meta">
+                <span class="total-label">Total score</span>
+                <div class="tier-indicator">
+                  <span id="total-tier-dot" class="tier-dot" aria-hidden="true"></span>
+                  <span id="total-tier-text" class="tier-text">Mid (15–22)</span>
+                </div>
+              </div>
+              <div class="total-score-value" aria-live="polite">
+                <span id="total-score-number" class="score-big">18</span><span class="score-denom">/30</span>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="submit" id="save-btn" class="btn btn-primary">
+                Save to scoreboard
+              </button>
+              <button type="button" id="reset-btn" class="btn btn-secondary">
+                Reset evaluation
+              </button>
+            </div>
+
+            <div id="save-feedback" class="save-feedback" role="status" aria-live="polite" hidden></div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Saved Ideas Scoreboard -->
+      <section class="card scoreboard-card" aria-labelledby="scoreboard-heading">
+        <div class="scoreboard-header">
+          <div class="scoreboard-title-group">
+            <h2 id="scoreboard-heading" class="section-eyebrow">Saved Ideas Scoreboard</h2>
+            <span id="active-page-pill" class="active-page-pill">Local Board</span>
+            <span id="idea-count" class="count-pill">0</span>
+          </div>
+
+          <div class="scoreboard-controls">
+            <div class="sort-toggle" role="group" aria-label="Sort saved ideas">
+              <button
+                type="button"
+                class="sort-btn is-active"
+                data-sort="highest"
+                aria-pressed="true"
+              >
+                Highest score
+              </button>
+              <button
+                type="button"
+                class="sort-btn"
+                data-sort="newest"
+                aria-pressed="false"
+              >
+                Newest
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="export-csv-btn"
+              class="btn btn-ghost"
+              title="Download saved ideas as CSV"
+              disabled
+            >
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="tier-legend" aria-label="Score tiers">
+          <span class="legend-item">
+            <span class="tier-dot tier-low" aria-hidden="true"></span>
+            Low 6–14
+          </span>
+          <span class="legend-item">
+            <span class="tier-dot tier-mid" aria-hidden="true"></span>
+            Mid 15–22
+          </span>
+          <span class="legend-item">
+            <span class="tier-dot tier-high" aria-hidden="true"></span>
+            High 23–30
+          </span>
+        </div>
+
+        <div id="scoreboard-list" class="scoreboard-list">
+          <!-- Rendered by app.js -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Per-Page Share Modal -->
+  <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="section-eyebrow">Page Access</p>
+          <h3 id="share-modal-title" class="modal-title">Share page</h3>
+        </div>
+        <button type="button" id="close-share-modal" class="modal-close-btn" aria-label="Close share modal">
+          &times;
+        </button>
+      </div>
+
+      <p class="modal-scope-note">
+        Access applies only to this page. Your other startup pages remain private.
+      </p>
+
+      <div class="modal-section">
+        <h4 class="modal-section-title">Invite by Gmail</h4>
+        <form id="invite-form" class="invite-form" novalidate>
+          <label for="invite-email" class="visually-hidden">Gmail address</label>
+          <input
+            id="invite-email"
+            type="email"
+            class="invite-input"
+            placeholder="teammate@gmail.com"
+            autocomplete="off"
+            required
+          />
+          <label for="invite-role" class="visually-hidden">Role</label>
+          <select id="invite-role" class="invite-select">
+            <option value="viewer">Viewer</option>
+            <option value="editor">Editor</option>
+          </select>
+          <button type="submit" id="invite-submit-btn" class="btn btn-primary btn-invite">
+            Invite
+          </button>
+        </form>
+        <p id="invite-error" class="field-error" role="alert" hidden></p>
+
+        <div id="collaborators-list" class="collaborators-list">
+          <!-- Rendered by app.js -->
+        </div>
+      </div>
+
+      <div class="divider modal-divider" role="separator"></div>
+
+      <div class="modal-section">
+        <div class="public-toggle-row">
+          <div>
+            <h4 class="modal-section-title">Shareable Link (Read-Only)</h4>
+            <p class="public-toggle-helper">Anyone with this link can view this page's scoreboard.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="public-link-toggle" />
+            <span class="switch-slider" aria-hidden="true"></span>
+            <span class="visually-hidden">Enable public read-only link</span>
+          </label>
+        </div>
+
+        <div id="public-link-box" class="public-link-box" hidden>
+          <label for="public-link-input" class="visually-hidden">Read-only page URL</label>
+          <input id="public-link-input" type="text" class="public-link-input" readonly />
+          <button type="button" id="copy-link-btn" class="btn btn-secondary btn-copy">
+            Copy link
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
