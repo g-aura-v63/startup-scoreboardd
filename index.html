@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IGNITEX — Every Great Startup Starts With an Idea</title>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.has("page")) {
+          window.location.replace("scoreboard.html" + window.location.search);
+          return;
+        }
+        var saved = localStorage.getItem("startup_scoreboard_theme_v1");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="landing-body">
+  <header class="landing-header">
+    <a href="index.html" class="brand-logo" aria-label="IGNITEX home">
+      <span>IGNITE<span class="brand-x">X</span></span>
+    </a>
+
+    <div class="landing-nav-actions">
+      <button type="button" class="theme-btn" id="themeBtn">Light theme</button>
+
+      <div id="landing-user-profile" class="user-profile" hidden>
+        <img id="landing-user-avatar" class="user-avatar" alt="" referrerpolicy="no-referrer" hidden />
+        <span id="landing-user-initials" class="user-initials" aria-hidden="true" hidden></span>
+        <div class="user-meta-pill">
+          <span id="landing-user-name" class="user-name"></span>
+          <span id="landing-user-college" class="user-college-badge" hidden></span>
+        </div>
+        <button type="button" id="landing-signout-btn" class="btn-signout">Sign out</button>
+      </div>
+
+      <button
+        type="button"
+        class="profile-btn"
+        id="profileBtn"
+        aria-label="Sign in or open profile"
+        title="Sign in or Sign up"
+      >
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c1-5 15-5 16 0" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <h1 class="landing-hero-title">Every great startup starts with an idea</h1>
+    <p class="landing-steps">Empathize → Define → Ideate → Prototype → Test → AND GET IT TO THE MARKET !!</p>
+
+    <div class="landing-cta">
+      <button type="button" class="landing-primary-btn" id="lockInBtn">Lets Lock In!!</button>
+      <!-- Replace #demo with your video link -->
+      <a class="landing-demo-link" href="#demo">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+          <path d="M2 1l11 6-11 6z" />
+        </svg>
+        Watch demo
+      </a>
+    </div>
+
+    <section class="landing-cards" aria-label="Workflow highlights">
+      <div class="landing-card">
+        <h2>Ideate</h2>
+        <p>Turn a rough thought into a structured idea.</p>
+      </div>
+      <div class="landing-card">
+        <h2>Evaluate</h2>
+        <p>Rate demand, competition, cost and feasibility.</p>
+      </div>
+      <div class="landing-card">
+        <h2>Improve</h2>
+        <p>See weak spots and decide what to fix next.</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
+
+    const THEME_KEY = "startup_scoreboard_theme_v1";
+    const root = document.documentElement;
+    const themeBtn = document.getElementById("themeBtn");
+    const lockInBtn = document.getElementById("lockInBtn");
+    const profileBtn = document.getElementById("profileBtn");
+    const userProfileEl = document.getElementById("landing-user-profile");
+    const userAvatarEl = document.getElementById("landing-user-avatar");
+    const userInitialsEl = document.getElementById("landing-user-initials");
+    const userNameEl = document.getElementById("landing-user-name");
+    const userCollegeEl = document.getElementById("landing-user-college");
+    const signOutBtn = document.getElementById("landing-signout-btn");
+
+    function syncThemeLabel() {
+      const dark = root.dataset.theme === "dark";
+      themeBtn.textContent = dark ? "Light theme" : "Dark theme";
+    }
+
+    syncThemeLabel();
+
+    themeBtn.addEventListener("click", () => {
+      const dark = root.dataset.theme !== "dark";
+      const nextTheme = dark ? "dark" : "light";
+      root.dataset.theme = nextTheme;
+      try {
+        localStorage.setItem(THEME_KEY, nextTheme);
+      } catch {}
+      syncThemeLabel();
+    });
+
+    lockInBtn.addEventListener("click", () => {
+      window.location.href = "scoreboard.html";
+    });
+
+    profileBtn.addEventListener("click", () => {
+      window.location.href = "auth.html";
+    });
+
+    async function initLandingAuth() {
+      if (!isFirebaseConfigured()) return;
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"),
+        ]);
+
+        const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+
+        signOutBtn.addEventListener("click", async () => {
+          await authMod.signOut(auth);
+        });
+
+        authMod.onAuthStateChanged(auth, async (user) => {
+          if (!user) {
+            userProfileEl.hidden = true;
+            profileBtn.hidden = false;
+            return;
+          }
+
+          profileBtn.hidden = true;
+          userProfileEl.hidden = false;
+
+          let profile = null;
+          try {
+            const snap = await fsMod.getDoc(fsMod.doc(db, "users", user.uid));
+            if (snap.exists()) profile = snap.data();
+          } catch {}
+
+          const firstName = profile?.firstName || (user.displayName ? user.displayName.split(" ")[0] : user.email);
+          userNameEl.textContent = firstName || "Founder";
+
+          if (profile?.college) {
+            userCollegeEl.textContent = profile.college;
+            userCollegeEl.hidden = false;
+          } else {
+            userCollegeEl.hidden = true;
+          }
+
+          if (user.photoURL) {
+            userAvatarEl.src = user.photoURL;
+            userAvatarEl.alt = firstName || "Profile";
+            userAvatarEl.hidden = false;
+            userInitialsEl.hidden = true;
+          } else {
+            userAvatarEl.hidden = true;
+            userInitialsEl.textContent = String(firstName || "U").slice(0, 2).toUpperCase();
+            userInitialsEl.hidden = false;
+          }
+        });
+      } catch {
+        // Fallback quietly to guest landing header
+      }
+    }
+
+    initLandingAuth();
+  </script>
+</body>
+</html>

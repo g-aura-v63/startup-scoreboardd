@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign In &amp; Sign Up — IGNITEX</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("startup_scoreboard_theme_v1");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-body">
+  <header class="auth-header">
+    <a href="index.html" class="brand-logo" aria-label="Back to IGNITEX home">
+      <span>IGNITE<span class="brand-x">X</span></span>
+      <span class="brand-subtag">start-up??</span>
+    </a>
+    <button type="button" class="theme-btn" id="themeBtn">Light theme</button>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="auth-heading">
+      <!-- Already Signed In View -->
+      <div id="already-signed-in" hidden>
+        <div class="auth-card-head">
+          <p class="section-eyebrow">Account Active</p>
+          <h1 id="signed-in-title" class="auth-title">Welcome back</h1>
+          <p id="signed-in-meta" class="auth-subtitle"></p>
+        </div>
+        <div class="action-row">
+          <a id="go-scoreboard-link" href="scoreboard.html" class="btn btn-primary">Open Scoreboard</a>
+          <button type="button" id="auth-signout-btn" class="btn btn-secondary">Sign out</button>
+        </div>
+      </div>
+
+      <!-- Standard Sign In / Sign Up Tabs View -->
+      <div id="auth-entry-view">
+        <div class="auth-card-head">
+          <p class="section-eyebrow">MIT ADT University Portal</p>
+          <h1 id="auth-heading" class="auth-title">Access your startup boards</h1>
+          <p class="auth-subtitle">Sign in or create your founder profile to save multiple pages and collaborate.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" id="tab-signin" class="auth-tab is-active" role="tab" aria-selected="true">
+            Sign In
+          </button>
+          <button type="button" id="tab-signup" class="auth-tab" role="tab" aria-selected="false">
+            Sign Up
+          </button>
+        </div>
+
+        <!-- Sign In Form -->
+        <form id="signin-form" class="auth-form" novalidate>
+          <div class="field-group">
+            <label for="signin-email" class="field-label">Email</label>
+            <input id="signin-email" type="email" class="field-input" placeholder="you@mituniversity.edu.in" autocomplete="email" required />
+          </div>
+
+          <div class="field-group">
+            <label for="signin-password" class="field-label">Password</label>
+            <input id="signin-password" type="password" class="field-input" placeholder="Enter your password" autocomplete="current-password" required />
+          </div>
+
+          <button type="submit" id="signin-submit-btn" class="btn btn-primary">Sign In</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" class="auth-form" novalidate hidden>
+          <div class="name-grid">
+            <div class="field-group">
+              <label for="signup-first" class="field-label">First Name</label>
+              <input id="signup-first" type="text" class="field-input" placeholder="First name" autocomplete="given-name" required />
+            </div>
+            <div class="field-group">
+              <label for="signup-last" class="field-label">Last Name</label>
+              <input id="signup-last" type="text" class="field-input" placeholder="Last name" autocomplete="family-name" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="signup-email" class="field-label">Email</label>
+            <input id="signup-email" type="email" class="field-input" placeholder="name@example.com" autocomplete="email" required />
+          </div>
+
+          <div class="field-group">
+            <label for="signup-password" class="field-label">Password</label>
+            <input id="signup-password" type="password" class="field-input" placeholder="Minimum 6 characters" autocomplete="new-password" minlength="6" required />
+          </div>
+
+          <div class="field-group">
+            <label for="signup-university" class="field-label">University</label>
+            <select id="signup-university" class="field-select" required>
+              <option value="MIT ADT UNIVERSITY" selected>MIT ADT UNIVERSITY</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="signup-college" class="field-label">College</label>
+            <select id="signup-college" class="field-select" required>
+              <option value="" disabled selected>Select your college...</option>
+              <option value="School of Computing">School of Computing</option>
+              <option value="School of AI">School of AI</option>
+              <option value="School of Engineering &amp; Sciences">School of Engineering &amp; Sciences</option>
+              <option value="School of Design">School of Design</option>
+              <option value="School of Fine Arts">School of Fine Arts</option>
+            </select>
+          </div>
+
+          <div class="checkbox-card">
+            <label class="checkbox-row" for="signup-terms">
+              <input id="signup-terms" type="checkbox" required />
+              <span>
+                I agree to the
+                <button type="button" class="text-link-btn" id="open-terms-signup">Terms and Conditions</button>
+              </span>
+            </label>
+          </div>
+
+          <div class="checkbox-card">
+            <label class="checkbox-row" for="signup-consent">
+              <input id="signup-consent" type="checkbox" required />
+              <span>Consent</span>
+            </label>
+            <p class="consent-summary">
+              I consent to IGNITEX / start-up?? storing and evaluating my academic and startup idea submissions, scores, and collaboration records within my account and shared pages.
+            </p>
+          </div>
+
+          <button type="submit" id="signup-submit-btn" class="btn btn-primary">Create Account</button>
+        </form>
+
+        <div class="auth-or-divider">or</div>
+
+        <button type="button" id="google-continue-btn" class="btn btn-google-full">
+          <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M16.51 9.2c0-.57-.05-1.12-.15-1.65H9v3.12h4.22a3.6 3.6 0 0 1-1.56 2.36v1.96h2.53c1.48-1.36 2.32-3.37 2.32-5.79z"/>
+            <path fill="currentColor" opacity="0.82" d="M9 16.85c2.11 0 3.88-.7 5.17-1.9l-2.53-1.96c-.7.47-1.6.75-2.64.75-2.03 0-3.75-1.37-4.36-3.22H2.03v2.02A7.82 7.82 0 0 0 9 16.85z"/>
+            <path fill="currentColor" opacity="0.64" d="M4.64 10.52A4.7 4.7 0 0 1 4.39 9c0-.53.09-1.04.25-1.52V5.46H2.03A7.82 7.82 0 0 0 1.15 9c0 1.26.3 2.46.88 3.54l2.61-2.02z"/>
+            <path fill="currentColor" opacity="0.9" d="M9 4.26c1.15 0 2.18.4 2.99 1.17l2.24-2.24C12.87 1.93 11.1 1.15 9 1.15A7.82 7.82 0 0 0 2.03 5.46l2.61 2.02C5.25 5.63 6.97 4.26 9 4.26z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+      </div>
+
+      <!-- Google First-Time Profile Completion View -->
+      <div id="profile-complete-view" hidden>
+        <div class="auth-card-head">
+          <p class="section-eyebrow">One Last Step</p>
+          <h1 class="auth-title">Complete your profile</h1>
+          <p id="complete-email-note" class="auth-subtitle"></p>
+        </div>
+
+        <form id="complete-form" class="auth-form" novalidate>
+          <div class="name-grid">
+            <div class="field-group">
+              <label for="complete-first" class="field-label">First Name</label>
+              <input id="complete-first" type="text" class="field-input" required />
+            </div>
+            <div class="field-group">
+              <label for="complete-last" class="field-label">Last Name</label>
+              <input id="complete-last" type="text" class="field-input" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="complete-university" class="field-label">University</label>
+            <select id="complete-university" class="field-select" required>
+              <option value="MIT ADT UNIVERSITY" selected>MIT ADT UNIVERSITY</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="complete-college" class="field-label">College</label>
+            <select id="complete-college" class="field-select" required>
+              <option value="" disabled selected>Select your college...</option>
+              <option value="School of Computing">School of Computing</option>
+              <option value="School of AI">School of AI</option>
+              <option value="School of Engineering &amp; Sciences">School of Engineering &amp; Sciences</option>
+              <option value="School of Design">School of Design</option>
+              <option value="School of Fine Arts">School of Fine Arts</option>
+            </select>
+          </div>
+
+          <div class="checkbox-card">
+            <label class="checkbox-row" for="complete-terms">
+              <input id="complete-terms" type="checkbox" required />
+              <span>
+                I agree to the
+                <button type="button" class="text-link-btn" id="open-terms-complete">Terms and Conditions</button>
+              </span>
+            </label>
+          </div>
+
+          <div class="checkbox-card">
+            <label class="checkbox-row" for="complete-consent">
+              <input id="complete-consent" type="checkbox" required />
+              <span>Consent</span>
+            </label>
+            <p class="consent-summary">
+              I consent to IGNITEX / start-up?? storing and evaluating my academic and startup idea submissions, scores, and collaboration records within my account and shared pages.
+            </p>
+          </div>
+
+          <div class="action-row">
+            <button type="submit" id="complete-submit-btn" class="btn btn-primary">Save Profile &amp; Continue</button>
+            <button type="button" id="complete-cancel-btn" class="btn btn-secondary">Sign out</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="auth-feedback" class="auth-feedback" role="alert" aria-live="polite" hidden></div>
+    </section>
+  </main>
+
+  <!-- Terms and Conditions Modal -->
+  <div id="terms-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="section-eyebrow">IGNITEX · MIT ADT University</p>
+          <h2 id="terms-modal-title" class="modal-title">Terms and Conditions</h2>
+        </div>
+        <button type="button" id="close-terms-modal" class="modal-close-btn" aria-label="Close terms modal">&times;</button>
+      </div>
+
+      <div class="terms-body">
+        <h4>1. Academic &amp; Ideation Use</h4>
+        <p>
+          IGNITEX and start-up?? are provided as structured discussion and evaluation tools for students and founders at MIT ADT University. Dimension scores are qualitative aids and do not constitute commercial or investment guarantees.
+        </p>
+        <h4>2. Ownership of Ideas</h4>
+        <p>
+          You retain full ownership of your startup ideas, pain points, validation notes, and prototype links saved to your pages.
+        </p>
+        <h4>3. Sharing &amp; Collaboration</h4>
+        <p>
+          Pages remain private unless you explicitly invite collaborators by email or enable a public read-only link. Every share action requires your explicit consent confirmation.
+        </p>
+        <h4>4. Data Storage</h4>
+        <p>
+          Your profile details (name, email, university, college) and saved idea pages are stored in Cloud Firestore for workspace access and collaboration.
+        </p>
+      </div>
+
+      <div class="divider modal-divider"></div>
+      <div class="action-row">
+        <button type="button" id="accept-terms-modal-btn" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="auth.js"></script>
+</body>
+</html>
